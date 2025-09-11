@@ -1,0 +1,123 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block content %}
+
+    <!-- Contenedor principal -->
+    <div class="main-container">
+        <!-- 🟩 Sidebar / filtros -->
+        <div class="sidebar">
+    <h2>Filtros</h2>
+
+    <!-- Filtro Zonas -->
+    <div id="filtroZonas" class="modulo">
+        <div class="modulo-titulo">Zonas</div>
+        <div class="modulo-contenido">
+            {% for zona in zonas %}
+            <label>
+                <input type="checkbox" name="zona" value="{{ zona.nombre_zona }}"
+                    {% if zona.nombre_zona in filtros_seleccionados.zona %}checked{% endif %}>
+                {{ zona.nombre_zona }}
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Filtro Delegaciones -->
+    <div id="filtroDelegaciones" class="modulo">
+        <div class="modulo-titulo">Delegaciones</div>
+        <div class="modulo-contenido">
+            {% for delegacion in delegaciones %}
+            <label>
+                <input type="checkbox" name="delegacion" value="{{ delegacion.nombre_municipio }}"
+                    {% if delegacion.nombre_municipio in filtros_seleccionados.delegacion %}checked{% endif %}>
+                {{ delegacion.nombre_municipio }}
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Filtro Municipios -->
+    <div id="filtroMunicipios" class="modulo">
+        <div class="modulo-titulo">Municipios</div>
+        <div class="modulo-contenido">
+            {% for municipio in municipios %}
+            <label>
+                <input type="checkbox" name="municipio" value="{{ municipio.nombre_municipio }}"
+                    {% if municipio.nombre_municipio in filtros_seleccionados.municipio %}checked{% endif %}>
+                {{ municipio.nombre_municipio }}
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Filtro Tipos de Vehículo -->
+    <div id="filtroTipos" class="modulo">
+        <div class="modulo-titulo">Tipos de Vehículo</div>
+        <div class="modulo-contenido">
+            {% for tipo in tipos %}
+            <label>
+                <input type="checkbox" name="tipo" value="{{ tipo.nombre_tipo_vehiculo }}"
+                    {% if tipo.nombre_tipo_vehiculo in filtros_seleccionados.tipo %}checked{% endif %}>
+                {{ tipo.nombre_tipo_vehiculo }}
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Aplicar Filtros</button>
+</div>
+
+        <!-- 🟦 Contenido / estadísticas -->
+        <div class="map-container content p-3">
+            <h1 class="mb-4">Dashboard de Vehículos</h1>
+
+            <div class="detalle-grid">
+                <div class="stat card p-3">
+                    <h5>Total Vehículos</h5>
+                    <p>{{ total }}</p>
+                </div>
+
+                <div class="stat card p-3">
+                    <h5>Por Zona</h5>
+                    <ul>
+                        {% for item in por_zona %}
+                            <li>{{ item.zona|default:"Sin zona" }}: {{ item.total }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="stat card p-3">
+                    <h5>Por Delegación</h5>
+                    <ul>
+                        {% for item in por_delegacion %}
+                            <li>{{ item.delegacion|default:"Sin delegación" }}: {{ item.total }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="stat card p-3">
+                    <h5>Por Municipio</h5>
+                    <ul>
+                        {% for item in por_municipio %}
+                            <li>{{ item.municipio|default:"Sin municipio" }}: {{ item.total }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="stat card p-3">
+                    <h5>Por Tipo de Unidad</h5>
+                    <ul>
+                        {% for item in por_tipo %}
+                            <li>{{ item.tipo_de_unidad|default:"Sin tipo" }}: {{ item.total }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS opcional -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+3oV5p9YYmA7yfuD3ad6v1s6J3g7L" crossorigin="anonymous"></script>
+
+{% endblock %}

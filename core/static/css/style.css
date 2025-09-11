@@ -1,0 +1,400 @@
+:root {
+    --primary: #9F2241;
+    --secondary: #bc955b;
+    --info: #cc3255;
+    --light: #ffffff;
+    --grey: #efefef;
+    --yellow: #FFFF00;
+    --black: #3C3935;
+    --dark_grey: #4C5168;
+
+    --letramenuprincipal: #212529;
+    --letrablanca: #fff;
+    --fondomenu: #fff;
+    --colorboton: #8A2036;
+    --colorfooter: #56212f;
+    --letreroinicial: 17px;
+    --letrerofinal: 28px;
+    --marquesina: #9f2241;
+    --colorfinal: #4C5168;
+    --fondofooter: #F8F9FA;
+    --titulofooter: #0FA4DE;
+    --bordefooter: #DEE2E6;
+    --enlaceverde: #A4EB05;
+    --btndetalle: #A8A8A8;
+    --ultima: #E9ECEF;
+    --sombra1: rgba(0, 0, 0, 0.20);
+    --sombra2: rgba(0, 0, 0, 0.2);
+    --peso700: 700;
+    --linea-video: #E43883;
+    --titulo-pag: #706F6F;
+    --colordorado: #BC965C;
+    --colordependecias: #555073;
+    --colorubicacion: #ea4335;
+    --colorlink: #19a4dd;
+    --coloratencion: #6C6C6C;
+    --colbotonidentidad: #6E6F72;
+}
+
+body {
+
+    font-family: 'Muli', san-serif;
+    font-weight: 300;
+    color: var(--primary);
+    background-color: var(--grey);
+}
+
+/* FOCUS STYLING - Bootstrap will override some of these */
+a:focus,
+.form-control:focus,
+input[type=radio]:focus,
+.btn:focus {
+    outline-color: var(--secondary);
+    outline-width: 4px;
+    outline-style: solid;
+}
+
+a:hover {
+    text-decoration: none;
+}
+
+.bg-primary {
+    background-color: var(--primary) !important;
+}
+
+.bg-secondary {
+    background-color: var(--secondary) !important;
+}
+
+.bg-info {
+    background-color: var(--info) !important;
+}
+
+.bg-grey {
+    background-color: var(--grey) !important;
+}
+
+.bg-light {
+    background-color: var(--light) !important;
+}
+
+.bg-mix {
+    background: linear-gradient(180deg, var(--light) 50%, var(--grey) 0);
+}
+
+.text-primary {
+    color: var(--primary) !important;
+}
+
+.text-secondary {
+    color: var(--secondary) !important;
+}
+
+.text-info {
+    color: var(--info) !important;
+}
+
+.text-dark {
+    color: var(--black);
+}
+
+.btn {
+    border: 0;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary);
+}
+
+#sidebar-container {
+    min-height: 100vh;
+}
+
+#sidebar-container .logo {
+    padding: .875rem 1.25rem;
+}
+
+#sidebar-container .menu {
+    width: 18rem;
+}
+
+.btn-search {
+    right: 5px;
+}
+
+.avatar {
+    max-width: 35px;
+}
+
+
+#content {
+    overflow: auto;
+    height: 100vh;
+    padding-bottom: 5rem;
+}
+
+.footer {
+    background-color: #f8f9fa;
+    padding: 10px 0;
+}
+
+.footer-bottom {
+    background-color: #4a192c;
+    color: white;
+    text-align: center;
+    padding: 10px 0;
+}
+
+.social-icons a {
+    color: #4a192c;
+    font-size: 20px;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .custom-icon {
+        font-size: 2rem;
+        margin-right: 0.8rem;
+    }
+
+    .card-body {
+        padding: 1rem !important;
+    }
+
+    .card-title {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .logo-movilidad {
+        width: 400px;
+    }
+}
+
+@media (max-width: 425px) {
+    .logo-movilidad {
+        width: 300px;
+    }
+}
+
+
+
+
+.stat {
+    border-right: 1px solid var(--grey);
+}
+
+@media (max-width: 768px) {
+    #sidebar-container {
+        display: none;
+    }
+
+    .stat {
+        border: 0;
+    }
+}
+
+.btn-outline-dorado {
+    color: #BC955B;
+    background-color: transparent;
+}
+
+.btn-outline-dorado:hover {
+    background-color: #BC955B;
+    color: white;
+}
+
+.navbar {
+    height: 75px;
+    background-color: var(--primary);
+    color: var(--light);
+    display: flex;
+    /*align-items: center;*/
+    padding: 0 20px;
+    font-weight: bold;
+}
+
+.main-container {
+    display: flex;
+    height: calc(100vh - 60px);
+    /* Ajustado a la altura del navbar */
+}
+
+.sidebar {
+    width: 300px;
+    min-width: 200px;
+    background-color: #f9f9f9;
+    padding: 20px;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+}
+
+.sidebar h2 {
+    font-size: 18px;
+    color: var(--primary);
+    margin-bottom: 15px;
+}
+
+
+.sidebar input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--dark_grey);
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+#map {
+    flex: 1 1 auto;
+    transition: height 0.3s ease;
+    /*height: 100%;
+    height: calc(100% - 200px); */
+}
+
+/* Botón estilo primario */
+.btn {
+    background-color: var(--primary);
+    color: var(--light);
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: var(--secondary);
+}
+
+
+.sidebar select,
+.sidebar input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    font-size: 14px;
+    text-transform: uppercase;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+    .main-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        box-shadow: none;
+    }
+
+    #map {
+        height: 70vh;
+    }
+}
+
+/* */
+ /* Estilo para el select */
+  #empresaSelect {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+    /* Checkbox con tamaño un poco más grande */
+  #filtroZonas input[type="checkbox"],
+  #filtroDelegaciones input[type="checkbox"],
+  #filtroMunicipios input[type="checkbox"],
+  #filtroTipos input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+  }
+
+/* Estilo para que checkbox y texto estén en línea */
+  #filtroZonas label,
+  #filtroDelegaciones label,
+  #filtroMunicipios label,
+  #filtroTipos label {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* espacio entre checkbox y texto */
+    cursor: pointer;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #555;
+  }
+
+  /**/
+   .modulo-contenido {
+        display: none;
+        padding-left: 10px;
+    }
+
+    /*.modulo-cerrado .modulo-contenido {
+        display: none;
+    }*/
+
+    .modulo.abierto .modulo-contenido {
+    display: block; /* Se muestra si el módulo tiene la clase 'abierto' */
+}
+
+    .modulo-titulo {
+        cursor: pointer;
+        background-color: #f0f0f0;
+        padding: 5px;
+        margin: 0;
+        
+    user-select: none;
+    }
+
+    .modulo-titulo:hover {
+        background-color: #e0e0e0;
+    }
+
+    /**/
+    #infoUnidad {
+    background-color: #ffffff;
+    border-top: 2px solid #BC955B;
+    padding: 15px 25px;
+    color: #333;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 14px;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+    /*max-height: 150px;
+    overflow-y: auto;*/
+    max-height: none;
+    overflow: visible;
+    transition: all 0.3s ease;
+    width: 100%;
+    flex: 0 0 auto;
+}
+
+    #detalleUnidad {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    #detalleUnidad p {
+        margin: 4px 0;
+    }
+
+    .map-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.detalle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px 20px;
+}

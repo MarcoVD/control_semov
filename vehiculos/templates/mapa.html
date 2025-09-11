@@ -1,0 +1,139 @@
+{% extends 'base_map.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Contenedor principal -->
+<div class="main-container">
+    <!-- Sidebar izquierda -->
+    <div class="sidebar">
+        <h1>Búsqueda</h1>
+
+        <!-- Solo unidades transmitiendo hoy (fuera del módulo) -->
+        <div style="margin: 10px 0;">
+            <label style=" display: inline-flex; align-items: center; gap: 8px;" class="bg-secondary text-white m-2 rounded">
+                <p class="m-2 fw-bold">Transmitiendo</p>
+                <input type="checkbox" id="transmitiendoHoy" class=" m-2"/>
+            </label>
+        </div>
+
+        <!-- Zonas -->
+        <div class="modulo">
+            <h2 class="modulo-titulo fw-bold">Zonas</h2>
+            <div class="modulo-contenido" id="filtroZonas">
+                {% for zona in zonas %}
+                <label>
+                    <input type="checkbox" class="filtro-zona" value="{{ zona.id }}|{{ zona.nombre_zona }}">
+                    {{ zona.nombre_zona }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Delegaciones -->
+        <div class="modulo">
+            <h2 class="modulo-titulo fw-bold">Delegaciones</h2>
+            <div class="modulo-contenido" id="filtroDelegaciones">
+                {% for delegacion in delegaciones %}
+                <label>
+                    <input type="checkbox" class="filtro-delegacion"
+                        value="{{ delegacion.id }}|{{ delegacion.nombre_municipio }}">
+                    {{ delegacion.nombre_municipio }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Municipios -->
+        <div class="modulo">
+            <h2 class="modulo-titulo fw-bold">Municipios</h2>
+            <div class="modulo-contenido" id="filtroMunicipios">
+                {% for municipio in municipios %}
+                <label>
+                    <input type="checkbox" class="filtro-municipio"
+                        value="{{ municipio.id }}|{{ municipio.nombre_municipio }}">
+                    {{ municipio.nombre_municipio }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tipos de Vehículo -->
+        <div class="modulo">
+            <h2 class="modulo-titulo fw-bold">Tipos de Vehículos</h2>
+            <div class="modulo-contenido" id="filtroTipos">
+                {% for tipo in tipos %}
+                <label>
+                    <input type="checkbox" class="filtro-tipo" value="{{ tipo.nombre_tipo_vehiculo }}">
+                    {{ tipo.nombre_tipo_vehiculo }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Empresas (no colapsable) -->
+        <div class="modulo">
+            <h2 class="modulo-titulo fw-bold">Empresas</h2>
+            <div class="modulo-contenido" id="filtroEmpresas">
+                <select id="empresaSelect">
+                    <option value="">SELECCIONA UNA EMPRESA</option>
+                    {% for empresa in empresas %}
+                    <option value="{{ empresa.nombre_empresa }}">{{ empresa.nombre_empresa|upper }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="map-container">
+        <!-- Mapa -->
+        <div id="map"></div>
+        <!-- Detalle de unidad seleccionada -->
+        <div id="infoUnidad" style="display: none;">
+            <div id="detalleUnidad"></div>
+        </div>
+
+    </div>
+</div>
+
+
+
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const map = L.map('map').setView([19.4326, -99.1332], 11); // CDMX
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        window.map = map; // Hacemos que el mapa esté accesible globalmente
+        window.marcadores = {}; // Global también, como lo usas en otro archivo
+
+        // ✅ Solo después de que todo esté cargado:
+        if (typeof actualizarVehiculos === 'function') {
+            document.getElementById('empresaSelect').addEventListener('change', actualizarVehiculos);
+            document.getElementById('transmitiendoHoy').addEventListener('change', actualizarVehiculos);
+            setInterval(actualizarVehiculos, 3000); // o el intervalo que quieras
+            actualizarVehiculos(); // primera carga
+        } else {
+            console.warn('La función actualizarVehiculos no está definida aún.');
+        }
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modulos = document.querySelectorAll('.modulo');
+
+        modulos.forEach(modulo => {
+            const titulo = modulo.querySelector('.modulo-titulo');
+
+            titulo.addEventListener('click', () => {
+                modulo.classList.toggle('abierto');
+            });
+        });
+    });
+</script>
+
+{% endblock %}
