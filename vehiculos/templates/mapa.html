@@ -217,45 +217,13 @@
       layers: 'edomex:dz4_raw', styles: 'DZ4_fill',
       format: 'image/png', transparent: true, version: '1.1.1'
     });
-    const mexibus_l1 = L.tileLayer.wms(WMS_URL, {
-      layers: 'edomex:mexibus_l1_raw', styles: 'mexibus_l1_fill',
-      format: 'image/png', transparent: true, version: '1.1.1'
-    });
-    const mexibus_l2 = L.tileLayer.wms(WMS_URL, {
-      layers: 'edomex:mexibus_l2_raw', styles: 'mexibus_l2_fill',
-      format: 'image/png', transparent: true, version: '1.1.1'
-    });
-    const mexibus_l3 = L.tileLayer.wms(WMS_URL, {
-      layers: 'edomex:mexibus_l3_raw', styles: 'mexibus_l3_fill',
-      format: 'image/png', transparent: true, version: '1.1.1'
-    });
-    const mexibus_l4 = L.tileLayer.wms(WMS_URL, {
-      layers: 'edomex:mexibus_l4_raw', styles: 'mexibus_l4_fill',
-      format: 'image/png', transparent: true, version: '1.1.1'
-    });
-    const 	mexicable_l1 = L.tileLayer.wms(WMS_URL, {
-      layers: 'edomex:mexicable_l_1_raw', styles: "mexicable_l1_fill",
-      format: 'image/png', transparent: true, version: '1.1.1'
-    });
-    const 	mexicable_l2 = L.tileLayer.wms(WMS_URL, {
-      layers: 'edomex:mexicable_l_2_raw', styles: "mexicable_l2_fill",
-      format: 'image/png', transparent: true, version: '1.1.1'
-    });
 
 
     // Orden de dibujo sugerido
     delegFill.setZIndex(300);
     mpioInternal.setZIndex(400);
     delegBorder.setZIndex(500);
-    // Vías y Mexibús sobre el resto si quieres:
     municipiosBorder.setZIndex(600);
-    mexibus_l1.setZIndex(650);
-    mexibus_l2.setZIndex(650);
-    mexibus_l3.setZIndex(650);
-    mexibus_l4.setZIndex(650);
-
-    mexicable_l1.setZIndex(650);
-    mexicable_l2.setZIndex(650);
 
     // ================== Mapeo Zonas con capas DZ ==================
     const ZONA_LAYERS = {
@@ -383,13 +351,6 @@
       { key:'dz2',        label:'DZ2', layer: dz2 },
       { key:'dz3',        label:'DZ3', layer: dz3 },
       { key:'dz4',        label:'DZ4', layer: dz4 },
-      { key:'mex1',       label:'Mexibús Línea 1', layer: mexibus_l1 },
-      { key:'mex2',       label:'Mexibús Línea 2', layer: mexibus_l2 },
-      { key:'mex3',       label:'Mexibús Línea 3', layer: mexibus_l3 },
-      { key:'mex4',       label:'Mexibús Línea 4', layer: mexibus_l4 },
-
-      { key:'mex5',       label:'Mexicable Línea 1', layer: mexicable_l1 },
-      { key:'mex6',       label:'Mexicable Línea 2', layer: mexicable_l2 },
 
       { key:'delegFill',  label:'Delegaciones (relleno)', layer: delegFill },
       { key:'delegBord',  label:'Delegaciones (contorno)', layer: delegBorder },
@@ -451,8 +412,6 @@
     });
 
 </script> 
-    <!-- <link rel="stylesheet" href="{% static '' %}">
-    <script src="{% static 'js/layers.js' %}"></script>
 
 
 {% endblock %}
