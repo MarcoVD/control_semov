@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-ly%&lj9*_=qh+e(@=m2syj+1lc-%jvbgleq%_4=fi)g$)gsm7-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1','localhost', '0.0.0.0']
 
 
 # Application definition
@@ -81,10 +81,10 @@ DATABASES = {
     'default': {
          'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'monitoreo',
-        'USER': 'smov',
-        'PASSWORD': 'dqxspmo123@',
-        'HOST': '100.100.100.108',
-        'PORT': '5432',
+        'USER': 'gis',
+        'PASSWORD': 'gis',
+        'HOST': '10.10.90.103',
+        'PORT': '15432',
     }
 }
 
