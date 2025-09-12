@@ -152,6 +152,7 @@
 </script>
 
 <script>
+        const WFS_URL = 'http://10.10.90.103:8080/geoserver/edomex/ows';   // ← NUEVO (para fitBounds opcional)
         const WMS_URL = 'http://10.10.90.103:8080/geoserver/edomex/wms';
     const TYPE_DELEG         = 'edomex:delegaciones_12';
     const TYPE_DELEG_BORDER  = 'edomex:delegaciones_border';
@@ -410,7 +411,6 @@
             console.warn('La función actualizarVehiculos no está definida aún.');
         }
     });
-
 </script> 
 
 
