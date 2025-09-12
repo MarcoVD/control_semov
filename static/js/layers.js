@@ -1,4 +1,3 @@
-
     const WMS_URL = 'http://10.10.90.103:8080/geoserver/edomex/wms';
     const TYPE_DELEG         = 'edomex:delegaciones_12';
     const TYPE_DELEG_BORDER  = 'edomex:delegaciones_border';
@@ -17,6 +16,10 @@
       minZoom: 4,
       worldCopyJump: true
     });
+
+    // Hacemos que el mapa esté accesible globalmente
+    window.map = map;
+    window.marcadores = {};
 
     const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
@@ -209,4 +212,16 @@
         el.checked = false;
         if (map.hasLayer(layer)) map.removeLayer(layer);
       });
+    });
+
+    // Integración con actualizarVehiculos después de inicializar todo
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof actualizarVehiculos === 'function') {
+            document.getElementById('empresaSelect').addEventListener('change', actualizarVehiculos);
+            document.getElementById('transmitiendoHoy').addEventListener('change', actualizarVehiculos);
+            setInterval(actualizarVehiculos, 3000);
+            actualizarVehiculos(); // primera carga
+        } else {
+            console.warn('La función actualizarVehiculos no está definida aún.');
+        }
     });

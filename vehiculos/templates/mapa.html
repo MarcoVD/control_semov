@@ -95,15 +95,14 @@
 
     <!-- </div>
     <div id="map"></div> -->
-  <!-- Barra superior derecha: Delegaciones + Capas -->
-  <div class="position-absolute top-0 end-0 p-3 z-1000">
+  <div class="position-absolute bottom-0 start-0 p-3 z-1000">
     <div class="d-flex gap-2">
       <!-- Dropdown Delegaciones -->
       <div class="btn-group">
         <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
           Delegaciones
         </button>
-        <div class="dropdown-menu dropdown-menu-end p-3" style="min-width: 280px; max-height: 65vh; overflow:auto;">
+        <div class="dropdown-menu dropdown-menu-start p-3" style="min-width: 280px; max-height: 65vh; overflow:auto;">
           <div class="d-flex gap-2 mb-2">
             <button class="btn btn-sm btn-outline-secondary" id="allOn"  type="button">Todas</button>
             <button class="btn btn-sm btn-outline-secondary" id="allOff" type="button">Ninguna</button>
@@ -119,7 +118,7 @@
         <button class="btn btn-light border dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
           Capas
         </button>
-        <div class="dropdown-menu dropdown-menu-end p-3" style="min-width: 320px; max-height: 65vh; overflow:auto;">
+        <div class="dropdown-menu dropdown-menu-start p-3" style="min-width: 320px; max-height: 65vh; overflow:auto;">
           <div class="d-flex gap-2 mb-2">
             <button class="btn btn-sm btn-outline-secondary" id="layersOn"  type="button">Todas</button>
             <button class="btn btn-sm btn-outline-secondary" id="layersOff" type="button">Ninguna</button>
@@ -137,7 +136,6 @@
 </div>
 
 
-
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const modulos = document.querySelectorAll('.modulo');
@@ -153,8 +151,7 @@
 </script>
 
 <script>
-
-    const WMS_URL = 'http://10.10.90.103:8080/geoserver/edomex/wms';
+        const WMS_URL = 'http://10.10.90.103:8080/geoserver/edomex/wms';
     const TYPE_DELEG         = 'edomex:delegaciones_12';
     const TYPE_DELEG_BORDER  = 'edomex:delegaciones_border';
     const TYPE_MPIO_INTERNAL = 'edomex:delegaciones_mpios_internal_border';
@@ -259,6 +256,69 @@
     mexicable_l1.setZIndex(650);
     mexicable_l2.setZIndex(650);
 
+    // ================== Mapeo Zonas con capas DZ ==================
+    const ZONA_LAYERS = {
+        '1': dz1,
+        '2': dz2,
+        '3': dz3,
+        '4': dz4
+    };
+
+    // Event listeners para checkboxes de Zonas del sidebar
+    document.addEventListener('DOMContentLoaded', function () {
+        // Delegación de eventos para filtros que se crean dinámicamente
+        document.addEventListener('change', function(e) {
+            if (e.target.classList.contains('filtro-zona')) {
+                const [zonaId, zonaNombre] = e.target.value.split('|');
+                const layer = ZONA_LAYERS[zonaId];
+                
+                if (layer) {
+                    if (e.target.checked) {
+                        if (!map.hasLayer(layer)) map.addLayer(layer);
+                        // Sincronizar con dropdown de capas
+                        const dropdownCheckbox = document.getElementById('ly_dz' + zonaId);
+                        if (dropdownCheckbox) dropdownCheckbox.checked = true;
+                    } else {
+                        if (map.hasLayer(layer)) map.removeLayer(layer);
+                        // Sincronizar con dropdown de capas
+                        const dropdownCheckbox = document.getElementById('ly_dz' + zonaId);
+                        if (dropdownCheckbox) dropdownCheckbox.checked = false;
+                    }
+                }
+                
+                // Llamar a actualizarVehiculos para filtrar vehículos
+                if (typeof actualizarVehiculos === 'function') {
+                    actualizarVehiculos();
+                }
+            }
+            
+            // Event listener para filtros de delegaciones
+            if (e.target.classList.contains('filtro-delegacion')) {
+                if (typeof actualizarVehiculos === 'function') {
+                    actualizarVehiculos();
+                }
+                
+                // Cargar municipios cuando cambian delegaciones
+                const delegacionesSeleccionadas = getCheckedValuesConNombres('filtro-delegacion');
+                cargarMunicipios(delegacionesSeleccionadas.ids);
+            }
+            
+            // Event listener para filtros de municipios
+            if (e.target.classList.contains('filtro-municipio')) {
+                if (typeof actualizarVehiculos === 'function') {
+                    actualizarVehiculos();
+                }
+            }
+            
+            // Event listener para filtros de tipos de vehículo
+            if (e.target.classList.contains('filtro-tipo')) {
+                if (typeof actualizarVehiculos === 'function') {
+                    actualizarVehiculos();
+                }
+            }
+        });
+    });
+
     // ================== Dropdown Delegaciones (CQL_FILTER) ==================
     const chkDeleg = document.getElementById('chkDeleg');
     const selCount = document.getElementById('selCount');
@@ -351,6 +411,13 @@
         } else {
           if (map.hasLayer(layer)) map.removeLayer(layer);
         }
+        
+        // Sincronizar con checkboxes de Zonas del sidebar
+        if (key.startsWith('dz')) {
+          const zonaId = key.replace('dz', '');
+          const sidebarCheckbox = document.querySelector(`.filtro-zona[value^="${zonaId}|"]`);
+          if (sidebarCheckbox) sidebarCheckbox.checked = input.checked;
+        }
       });
     });
 
@@ -369,19 +436,4 @@
         if (map.hasLayer(layer)) map.removeLayer(layer);
       });
     });
-
-    // Integración con actualizarVehiculos después de inicializar todo
-    document.addEventListener('DOMContentLoaded', function () {
-        if (typeof actualizarVehiculos === 'function') {
-            document.getElementById('empresaSelect').addEventListener('change', actualizarVehiculos);
-            document.getElementById('transmitiendoHoy').addEventListener('change', actualizarVehiculos);
-            setInterval(actualizarVehiculos, 3000);
-            actualizarVehiculos(); // primera carga
-        } else {
-            console.warn('La función actualizarVehiculos no está definida aún.');
-        }
-    });
-
-</script>
-<script src="{% static 'layers.js' %}"></script>
-{% endblock %}
+</script> 
