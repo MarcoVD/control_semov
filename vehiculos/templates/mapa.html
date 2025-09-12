@@ -184,6 +184,41 @@
     document.getElementById('fit').addEventListener('click', () => map.fitBounds(edoMexBounds));
     map.fitBounds(edoMexBounds);
 
+    // ================== Capas de Delegaciones Individuales con Colores ==================
+    const DELEGACION_COLORS = [
+      '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#FF9FF3',
+      '#54A0FF', '#5F27CD', '#00D2D3', '#FF9F43', '#EE5A24', '#0ABDE3'
+    ];
+
+    // Crear capas individuales para cada delegación
+    const delegacionLayers = {};
+    for (let i = 1; i <= 12; i++) {
+      const color = DELEGACION_COLORS[i - 1];
+      delegacionLayers[i] = {
+        fill: L.tileLayer.wms(WMS_URL, {
+          layers: TYPE_DELEG, 
+          format: 'image/png', 
+          transparent: true, 
+          version: '1.1.1',
+          styles: 'delegaciones_12_fill',
+          env: `color:${color}`
+        }),
+        border: L.tileLayer.wms(WMS_URL, {
+          layers: TYPE_DELEG_BORDER, 
+          format: 'image/png', 
+          transparent: true, 
+          version: '1.1.1',
+          styles: 'delegaciones_12_border',
+          env: `color:${color}`
+        })
+      };
+      
+      // Establecer Z-Index para cada capa
+      delegacionLayers[i].fill.setZIndex(300 + i);
+      delegacionLayers[i].border.setZIndex(500 + i);
+    }
+
+    // Mantener capas originales para compatibilidad
     const delegFill = L.tileLayer.wms(WMS_URL, {
       layers: TYPE_DELEG, format: 'image/png', transparent: true, version: '1.1.1', styles: 'delegaciones_12_fill'
      });
@@ -271,6 +306,9 @@
                 // Cargar municipios cuando cambian delegaciones
                 const delegacionesSeleccionadas = getCheckedValuesConNombres('filtro-delegacion');
                 cargarMunicipios(delegacionesSeleccionadas.ids);
+                
+                // Sincronizar con dropdown de delegaciones
+                syncDropdownDelegaciones();
             }
             
             // Event listener para filtros de municipios
@@ -329,19 +367,89 @@
     });
 
     function applyDelegFilter() {
+      // Remover todas las capas de delegaciones existentes
+      for (let i = 1; i <= 12; i++) {
+        if (map.hasLayer(delegacionLayers[i].fill)) map.removeLayer(delegacionLayers[i].fill);
+        if (map.hasLayer(delegacionLayers[i].border)) map.removeLayer(delegacionLayers[i].border);
+      }
+      if (map.hasLayer(mpioInternal)) map.removeLayer(mpioInternal);
+      
       if (selected.size === 0) {
-        [delegFill, delegBorder, mpioInternal].forEach(lyr => lyr.setParams({ CQL_FILTER: null }));
-        if (map.hasLayer(delegFill))   map.removeLayer(delegFill);
-        if (map.hasLayer(delegBorder)) map.removeLayer(delegBorder);
-        if (map.hasLayer(mpioInternal)) map.removeLayer(mpioInternal);
         return;
       }
-      const list = Array.from(selected).sort((a,b)=>a-b).join(',');
-      const cql = `delegacion IN (${list})`;
-      [delegFill, delegBorder, mpioInternal].forEach(lyr => lyr.setParams({ CQL_FILTER: cql }));
-      if (!map.hasLayer(delegFill))   map.addLayer(delegFill);
-      if (!map.hasLayer(delegBorder)) map.addLayer(delegBorder);
-      if (!map.hasLayer(mpioInternal)) map.addLayer(mpioInternal);
+      
+      // Agregar capas individuales para cada delegación seleccionada
+      const selectedArray = Array.from(selected).sort((a,b)=>a-b);
+      selectedArray.forEach(delegId => {
+        const cql = `delegacion = ${delegId}`;
+        
+        // Configurar filtro CQL para esta delegación específica
+        delegacionLayers[delegId].fill.setParams({ CQL_FILTER: cql });
+        delegacionLayers[delegId].border.setParams({ CQL_FILTER: cql });
+        
+        // Agregar al mapa
+        map.addLayer(delegacionLayers[delegId].fill);
+        map.addLayer(delegacionLayers[delegId].border);
+      });
+      
+      // Agregar bordes internos de municipios si hay delegaciones seleccionadas
+      const allDelegList = selectedArray.join(',');
+      mpioInternal.setParams({ CQL_FILTER: `delegacion IN (${allDelegList})` });
+      map.addLayer(mpioInternal);
+      
+      // Sincronizar con checkboxes del sidebar
+      syncSidebarDelegaciones();
+    }
+
+    // ================== Funciones de Sincronización ==================
+    
+    // Mapear nombres de delegaciones del dropdown con IDs para matching
+    const DELEG_NAME_TO_ID = {
+      'ATLACOMULCO': 1, 'ZUMPANGO': 2, 'ECATEPEC': 3, 'CUAUTITLÁN': 4,
+      'NAUCALPAN': 5, 'TOLUCA': 6, 'TEXCOCO': 7, 'VALLE DE BRAVO': 8,
+      'NEZAHUALCÓYOTL': 9, 'CHALCO': 10, 'IXTAPAN DE LA SAL': 11, 'TEJUPILCO': 12
+    };
+
+    function syncSidebarDelegaciones() {
+      // Sincronizar checkboxes del sidebar basado en delegaciones seleccionadas en dropdown
+      const selectedArray = Array.from(selected);
+      
+      document.querySelectorAll('.filtro-delegacion').forEach(checkbox => {
+        const [delegId, delegName] = checkbox.value.split('|');
+        const dropdownId = DELEG_NAME_TO_ID[delegName.toUpperCase()];
+        
+        if (dropdownId && selectedArray.includes(dropdownId)) {
+          checkbox.checked = true;
+        } else {
+          checkbox.checked = false;
+        }
+      });
+    }
+
+    function syncDropdownDelegaciones() {
+      // Sincronizar dropdown basado en checkboxes del sidebar seleccionados
+      const checkedDelegaciones = document.querySelectorAll('.filtro-delegacion:checked');
+      
+      // Primero limpiar todas las selecciones del dropdown
+      selected.clear();
+      for (let i = 1; i <= 12; i++) {
+        document.getElementById('chkDel' + i).checked = false;
+      }
+      
+      // Agregar las delegaciones seleccionadas en el sidebar
+      checkedDelegaciones.forEach(checkbox => {
+        const [delegId, delegName] = checkbox.value.split('|');
+        const dropdownId = DELEG_NAME_TO_ID[delegName.toUpperCase()];
+        
+        if (dropdownId) {
+          selected.add(dropdownId);
+          document.getElementById('chkDel' + dropdownId).checked = true;
+        }
+      });
+      
+      // Actualizar contador y aplicar filtro con colores
+      selCount.textContent = selected.size;
+      applyDelegFilter();
     }
 
     // ================== Dropdown Capas (toggler de capas varias) ==================
