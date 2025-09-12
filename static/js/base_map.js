@@ -88,6 +88,46 @@ function ocultarDetalleUnidad() {
 
 window.marcadores = window.marcadores || {};
 
+// Función para inicializar el cluster group
+function initClusterGroup() {
+    if (typeof window.map !== 'undefined' && !window.clusterGroup) {
+        console.log('Inicializando cluster group...');
+        window.clusterGroup = L.markerClusterGroup({
+            chunkedLoading: true,
+            chunkInterval: 200,
+            chunkDelay: 50,
+            spiderfyOnMaxZoom: true,
+            showCoverageOnHover: false,
+            zoomToBoundsOnClick: true,
+            maxClusterRadius: 80,
+            disableClusteringAtZoom: 18,
+            spiderfyDistanceMultiplier: 1.5,
+            iconCreateFunction: function(cluster) {
+                const childCount = cluster.getChildCount();
+                let c = ' marker-cluster-';
+                if (childCount < 10) {
+                    c += 'small';
+                } else if (childCount < 100) {
+                    c += 'medium';
+                } else {
+                    c += 'large';
+                }
+                return new L.DivIcon({ 
+                    html: '<div><span>' + childCount + '</span></div>', 
+                    className: 'marker-cluster' + c, 
+                    iconSize: new L.Point(40, 40) 
+                });
+            }
+        });
+        window.map.addLayer(window.clusterGroup);
+        console.log('Cluster group agregado al mapa');
+    } else if (window.clusterGroup) {
+        console.log('Cluster group ya existe');
+    } else {
+        console.log('Mapa no disponible aún');
+    }
+}
+
 function cargarDelegaciones(zonaIds) {
     const params = new URLSearchParams();
     zonaIds.forEach(id => params.append('zonas[]', id));
@@ -155,6 +195,9 @@ function getCheckedValuesConNombres(claseCheckbox) {
 }
 
 function actualizarVehiculos() {
+    // Inicializar cluster group si no existe
+    initClusterGroup();
+    
     const empresaSeleccionada = document.getElementById('empresaSelect').value;
     const transmitirHoy = document.getElementById('transmitiendoHoy').checked;
 
@@ -191,9 +234,13 @@ function actualizarVehiculos() {
                         <b>PLACA:</b> ${v.placa}<br>
                         <b>CONCESIÓN:</b> ${v.num_concesion}<br>
                     `);
+                    // Asegurar que el marcador existente esté en el cluster
+                    if (!window.clusterGroup.hasLayer(marcadores[key])) {
+                        window.clusterGroup.addLayer(marcadores[key]);
+                    }
                 } else {
                     // Crear nuevo marcador
-                    const marker = L.marker([v.latitud, v.longitud]).addTo(map);
+                    const marker = L.marker([v.latitud, v.longitud]);
                     marker.bindPopup(`
                         <b>PLACA:</b> ${v.placa}<br>
                         <b>CONCESIÓN:</b> ${v.num_concesion}<br>
@@ -202,20 +249,33 @@ function actualizarVehiculos() {
                     marker.on('popupopen', () => mostrarDetalleUnidad(v));
                     marker.on('popupclose', ocultarDetalleUnidad);
 
-                    marcadores[key] = marker;
+                    // Agregar al cluster group en lugar del mapa directamente
+                    if (window.clusterGroup) {
+                        window.clusterGroup.addLayer(marker);
+                        marcadores[key] = marker;
+                    } else {
+                        console.error('Cluster group no inicializado');
+                    }
                 }
             });
 
             // Eliminar marcadores que ya no están
             Object.keys(marcadores).forEach(key => {
                 if (!nuevosVIN.has(key)) {
-                    map.removeLayer(marcadores[key]);
+                    window.clusterGroup.removeLayer(marcadores[key]);
                     delete marcadores[key];
                 }
             });
 
             // ✅ Actualizar contador total
             document.getElementById('totalUnidades').textContent = vehiculos.length;
+            
+            // Debug: verificar estado del cluster
+            if (window.clusterGroup) {
+                console.log(`Total vehículos recibidos: ${vehiculos.length}`);
+                console.log(`Total marcadores en cluster: ${window.clusterGroup.getLayers().length}`);
+                console.log(`Total marcadores individuales: ${Object.keys(marcadores).length}`);
+            }
 
             // ✅ Actualizar filtros seleccionados
             mostrarFiltrosSeleccionados();
