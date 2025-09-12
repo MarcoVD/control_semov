@@ -95,7 +95,8 @@
 
     <!-- </div>
     <div id="map"></div> -->
-  <div class="position-absolute bottom-0 start-0 p-3 z-1000">
+  <!-- Barra superior derecha: Delegaciones + Capas -->
+<div class="position-absolute bottom-0 start-0 p-3 z-1000">
     <div class="d-flex gap-2">
       <!-- Dropdown Delegaciones -->
       <div class="btn-group">
@@ -118,7 +119,7 @@
         <button class="btn btn-light border dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
           Capas
         </button>
-        <div class="dropdown-menu dropdown-menu-start p-3" style="min-width: 320px; max-height: 65vh; overflow:auto;">
+        <div class="dropdown-menu dropdown-menu-start p-3" style="min-width: 280px; max-height: 65vh; overflow:auto;">
           <div class="d-flex gap-2 mb-2">
             <button class="btn btn-sm btn-outline-secondary" id="layersOn"  type="button">Todas</button>
             <button class="btn btn-sm btn-outline-secondary" id="layersOff" type="button">Ninguna</button>
@@ -129,7 +130,7 @@
     </div>
   </div>
 
-  <!-- Botón “Enfocar EdoMex” arriba-izquierda -->
+  <!-- Botón "Enfocar EdoMex" arriba-izquierda -->
   <div class="position-absolute top-0 start-0 p-3 z-1000">
     <button id="fit" class="btn btn-light border">Enfocar EdoMex</button>
   </div>
@@ -436,4 +437,22 @@
         if (map.hasLayer(layer)) map.removeLayer(layer);
       });
     });
+
+    // Integración con actualizarVehiculos después de inicializar todo
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof actualizarVehiculos === 'function') {
+            document.getElementById('empresaSelect').addEventListener('change', actualizarVehiculos);
+            document.getElementById('transmitiendoHoy').addEventListener('change', actualizarVehiculos);
+            setInterval(actualizarVehiculos, 3000);
+            actualizarVehiculos(); // primera carga
+        } else {
+            console.warn('La función actualizarVehiculos no está definida aún.');
+        }
+    });
+
 </script> 
+    <!-- <link rel="stylesheet" href="{% static '' %}">
+    <script src="{% static 'js/layers.js' %}"></script>
+
+
+{% endblock %}
