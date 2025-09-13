@@ -137,19 +137,6 @@
 </div>
 
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const modulos = document.querySelectorAll('.modulo');
-
-        modulos.forEach(modulo => {
-            const titulo = modulo.querySelector('.modulo-titulo');
-
-            titulo.addEventListener('click', () => {
-                modulo.classList.toggle('abierto');
-            });
-        });
-    });
-</script>
 
 <script>
         const WFS_URL = 'http://10.10.90.103:8080/geoserver/edomex/ows';   // ← NUEVO (para fitBounds opcional)
@@ -521,5 +508,6 @@
     });
 </script> 
 
+<!-- parriba -->
 
 {% endblock %}
