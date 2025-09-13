@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Mapa con Clusters</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
+  <style>
+    #map {
+      height: 600px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+  <script>
+    // Crear mapa
+    const map = L.map('map').setView([19.35, -99.15], 9); // Estado de México aprox.
+
+    // Base de OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    // Grupo de clusters
+    const markers = L.markerClusterGroup();
+
+    // Datos de ejemplo
+    const puntos = [
+      { lat: 19.4326, lng: -99.1332, name: "CDMX" },
+      { lat: 19.3574, lng: -99.0216, name: "Nezahualcóyotl" },
+      { lat: 19.2720, lng: -99.6610, name: "Toluca" },
+      { lat: 19.4106, lng: -99.0072, name: "Chimalhuacán" },
+      { lat: 19.6050, lng: -99.0555, name: "Ecatepec" }
+    ];
+
+    // Añadir markers al cluster
+    puntos.forEach(p => {
+      const marker = L.marker([p.lat, p.lng]).bindPopup(p.name);
+      markers.addLayer(marker);
+    });
+
+    // Añadir grupo al mapa
+    map.addLayer(markers);
+  </script>
+</body>
+</html>

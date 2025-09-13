@@ -320,3 +320,5 @@ function mostrarFiltrosSeleccionados() {
 
     document.getElementById('filtrosActivos').textContent = texto;
 }
+
+// primer commit
